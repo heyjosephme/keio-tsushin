@@ -21,6 +21,14 @@ class EnrollmentsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
+  test "the enrollment page shows the course's syllabus link and study notes" do
+    get enrollment_url(enrollments(:one))
+
+    assert_select "a[href='https://slbs.tsushin.keio.ac.jp/detail.php?id=21386']"
+    assert_select "section h2", "Report question"
+    assert_select ".guide-prose table td", "Read the textbook"
+  end
+
   test "should create enrollment" do
     assert_difference("Enrollment.count") do
       post enrollments_url, params: { enrollment: {

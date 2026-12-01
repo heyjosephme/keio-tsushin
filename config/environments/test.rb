@@ -50,4 +50,7 @@ Rails.application.configure do
 
   # Raise error when a before_action's only/except options reference missing actions.
   config.action_controller.raise_on_missing_callback_actions = true
+
+  # Tests read made-up study notes from the fixtures, never the real knowledge/ directory
+  config.x.knowledge_dir = Rails.root.join("test/fixtures/files/knowledge")
 end

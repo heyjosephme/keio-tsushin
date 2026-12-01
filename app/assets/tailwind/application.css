@@ -66,3 +66,46 @@
   --color-danger-800: var(--color-red-800);
   --color-danger-900: var(--color-red-900);
 }
+
+/*
+ * Markdown from a course's study notes (Components::CourseMaterials). The HTML comes
+ * from a markdown renderer, so it can't carry utility classes of its own.
+ */
+@layer components {
+  .guide-prose {
+    @apply text-sm leading-relaxed text-gray-800;
+  }
+  .guide-prose > * + * {
+    @apply mt-3;
+  }
+  .guide-prose :is(h3, h4, h5, h6) {
+    @apply mt-5 font-semibold text-gray-900;
+  }
+  .guide-prose ul {
+    @apply list-disc space-y-1 pl-5;
+  }
+  .guide-prose ol {
+    @apply list-decimal space-y-1 pl-5;
+  }
+  .guide-prose a {
+    @apply text-primary-700 underline hover:text-primary-900;
+  }
+  .guide-prose blockquote {
+    @apply border-l-4 border-accent-300 bg-accent-50 px-4 py-2 text-gray-700;
+  }
+  .guide-prose code {
+    @apply rounded bg-gray-100 px-1 py-0.5 text-xs;
+  }
+  .guide-prose pre {
+    @apply overflow-x-auto rounded-lg bg-gray-100 p-3;
+  }
+  .guide-prose table {
+    @apply block w-full overflow-x-auto border-collapse text-left;
+  }
+  .guide-prose :is(th, td) {
+    @apply border border-gray-200 px-3 py-2 align-top;
+  }
+  .guide-prose th {
+    @apply bg-gray-50 font-semibold text-gray-900;
+  }
+}

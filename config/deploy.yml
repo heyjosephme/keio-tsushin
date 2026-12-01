@@ -44,6 +44,10 @@ env:
     # When you start using multiple servers, you should split out job processing to a dedicated machine.
     SOLID_QUEUE_IN_PUMA: true
 
+    # Course study notes (CourseGuide) are git-ignored and not in the image. Copy
+    # knowledge/courses/*.md into this directory on the storage volume to show them.
+    KNOWLEDGE_DIR: /rails/storage/knowledge
+
     # Set number of processes dedicated to Solid Queue (default: 1)
     # JOB_CONCURRENCY: 3
 

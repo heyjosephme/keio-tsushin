@@ -20,7 +20,8 @@ class EnrollmentsController < ApplicationController
 
     render Views::Enrollments::Show.new(
       enrollment: @enrollment,
-      seasons: @seasons
+      seasons: @seasons,
+      guide: CourseGuide.find(@enrollment.course_key)
     )
   end
 

@@ -7,8 +7,9 @@ module Views
       include Phlex::Rails::Helpers::FormWith
       include Phlex::Rails::Helpers::Flash
 
-      def initialize(course:, seasons:, existing_enrollment:)
+      def initialize(course:, seasons:, existing_enrollment:, guide: nil)
         @course = course
+        @guide = guide
         @seasons = seasons
         @existing_enrollment = existing_enrollment
       end
@@ -22,7 +23,7 @@ module Views
               render_course_header
               render_details
               render_exam_schedule if @course.exam_group
-              render_references if @course.has_references?
+              render Components::CourseMaterials.new(course: @course, guide: @guide)
               render_add_to_plan_section
             end
           end
@@ -123,40 +124,6 @@ module Views
           end
           p(class: "text-xs text-gray-500 mt-1") do
             l(slot.day == "saturday" ? season.exam_start : season.exam_end, format: :full)
-          end
-        end
-      end
-
-      def render_references
-        div(class: "bg-white rounded-lg shadow p-6 mb-6") do
-          h2(class: "text-lg font-semibold text-gray-900 mb-4") { t("shared.references.title") }
-
-          div(class: "space-y-3") do
-            if @course.syllabus_page
-              link_to(
-                documents_path(pdf: "syllabus", page: @course.syllabus_page),
-                class: "flex items-center gap-3 p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition"
-              ) do
-                render Components::Icon.new(:book, class: "size-5 shrink-0 text-primary-600")
-                div do
-                  p(class: "text-sm font-medium text-gray-900") { t("shared.references.syllabus") }
-                  p(class: "text-xs text-gray-500") { t("shared.page", page: @course.syllabus_page) }
-                end
-              end
-            end
-
-            if @course.report_page
-              link_to(
-                documents_path(pdf: @course.report_pdf, page: @course.report_page),
-                class: "flex items-center gap-3 p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition"
-              ) do
-                render Components::Icon.new(:report, class: "size-5 shrink-0 text-primary-600")
-                div do
-                  p(class: "text-sm font-medium text-gray-900") { t("shared.references.report_guide") }
-                  p(class: "text-xs text-gray-500") { t("shared.page", page: @course.report_page) }
-                end
-              end
-            end
           end
         end
       end

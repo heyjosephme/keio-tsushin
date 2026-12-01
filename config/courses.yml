@@ -1,6 +1,11 @@
 # Keio Tsushin Course Catalog
 # Add courses from the official study guide here.
 #
+# Names (name_ja), credits and the general/specialised split follow Keio's public
+# syllabus for text courses (テキスト科目): https://slbs.tsushin.keio.ac.jp/index_txt2026.html
+# Write name_ja exactly as printed there, suffixes such as （Ａ） and （Ｅ） included.
+# Exam groups and required_for are not on that site; they come from the 履修案内.
+#
 # Fields (academic field / 分野):
 #   - humanities: 人文科学分野
 #   - social: 社会科学分野
@@ -36,82 +41,83 @@
 # Required for (必修, optional):
 #   required_for lists the majors for which the course is compulsory,
 #   e.g. `required_for: [economics]`. Omit it for elective courses.
+#
+# References (optional):
+#   syllabus_url is the course's page on Keio's public syllabus site
+#   (https://slbs.tsushin.keio.ac.jp, テキスト科目). The ids are issued per academic
+#   year, so refresh them every April; these are the 2026 pages.
+#   syllabus_page and report_page are PDF page numbers in the student's own copies
+#   of the 履修案内 and the field's レポート課題集 (opened in the /documents viewer).
 
 courses:
   # Humanities (人文科学分野)
   phil101:
     name: "Philosophy"
     name_ja: "哲学"
+    credits: 4
+    field: humanities
+    type: distance
+    exam_group: E
+    majors: [all]
+    references:
+      syllabus_url: "https://slbs.tsushin.keio.ac.jp/detail.php?id=21386"
+      syllabus_page: 45
+      report_page: 12
+
+  logic101:
+    name: "Logic"
+    name_ja: "新・論理学（Ａ）"
+    credits: 4
+    field: humanities
+    type: distance
+    exam_group: B
+    majors: [all]
+    references:
+      syllabus_url: "https://slbs.tsushin.keio.ac.jp/detail.php?id=21387"
+
+  lit101:
+    name: "Literature"
+    name_ja: "文学"
+    credits: 4
+    field: humanities
+    type: distance
+    majors: [all]
+    references:
+      syllabus_url: "https://slbs.tsushin.keio.ac.jp/detail.php?id=22779"
+
+  hist101:
+    name: "History (Japanese History)"
+    name_ja: "歴史（日本史）"
+    credits: 2
+    field: humanities
+    type: distance
+    exam_group: A
+    majors: [all]
+    references:
+      syllabus_url: "https://slbs.tsushin.keio.ac.jp/detail.php?id=21393"
+
+  hist102:
+    name: "History (Western History)"
+    name_ja: "歴史（西洋史）"
     credits: 2
     field: humanities
     type: distance
     exam_group: E
     majors: [all]
     references:
-      syllabus_page: 45
-      report_page: 12
-
-  logic101:
-    name: "Logic"
-    name_ja: "論理学"
-    credits: 2
-    field: humanities
-    type: distance
-    exam_group: B
-    majors: [all]
-
-  lit101:
-    name: "Japanese Literature"
-    name_ja: "国文学"
-    credits: 4
-    field: humanities
-    type: distance
-    majors: [all]
-
-  hist101:
-    name: "Japanese History"
-    name_ja: "日本史"
-    credits: 2
-    field: humanities
-    type: distance
-    exam_group: A
-    majors: [all]
-
-  hist102:
-    name: "Western History"
-    name_ja: "西洋史"
-    credits: 2
-    field: humanities
-    type: distance
-    exam_group: E
-    majors: [all]
-
-  art101:
-    name: "Art History"
-    name_ja: "美術史"
-    credits: 2
-    field: humanities
-    type: distance
-    majors: [all]
+      syllabus_url: "https://slbs.tsushin.keio.ac.jp/detail.php?id=21395"
 
   # Social Sciences (社会科学分野)
   law101:
-    name: "Constitutional Law"
-    name_ja: "憲法"
+    name: "Law (including Constitutional Law)"
+    name_ja: "法学（憲法を含む）"
     credits: 4
     field: social
     type: distance
     exam_group: A
     majors: [all]
-
-  law102:
-    name: "Civil Law"
-    name_ja: "民法"
-    credits: 4
-    field: social
-    type: distance
-    exam_group: D
-    majors: [law, economics]
+    references:
+      syllabus_url: "https://slbs.tsushin.keio.ac.jp/detail.php?id=21396"
 
   econ101:
     name: "Economics"
@@ -120,19 +126,22 @@ courses:
     field: social
     type: distance
     exam_group: A
-    majors: [economics]
+    majors: [all]
     references:
+      syllabus_url: "https://slbs.tsushin.keio.ac.jp/detail.php?id=21398"
       syllabus_page: 78
       report_page: 34
 
   pol101:
     name: "Political Science"
-    name_ja: "政治学"
+    name_ja: "政治学（Ａ）"
     credits: 4
     field: social
     type: distance
     exam_group: E
     majors: [all]
+    references:
+      syllabus_url: "https://slbs.tsushin.keio.ac.jp/detail.php?id=21397"
 
   # Natural Sciences (自然科学分野)
   math101:
@@ -143,6 +152,8 @@ courses:
     type: distance
     exam_group: D
     majors: [all]
+    references:
+      syllabus_url: "https://slbs.tsushin.keio.ac.jp/detail.php?id=21401"
 
   math102:
     name: "Mathematics (Calculus)"
@@ -152,6 +163,8 @@ courses:
     type: distance
     exam_group: F
     majors: [all]
+    references:
+      syllabus_url: "https://slbs.tsushin.keio.ac.jp/detail.php?id=21402"
 
   math103:
     name: "Mathematics (Linear Algebra)"
@@ -161,117 +174,131 @@ courses:
     type: distance
     exam_group: C
     majors: [all]
+    references:
+      syllabus_url: "https://slbs.tsushin.keio.ac.jp/detail.php?id=21403"
 
   stat101:
     name: "Statistics"
-    name_ja: "統計学"
+    name_ja: "統計学（Ａ）"
     credits: 4
     field: natural
     type: distance
     exam_group: D
-    majors: [economics]
-    required_for: [economics]
-
-  sci101:
-    name: "Science of Science"
-    name_ja: "科学哲学"
-    credits: 2
-    field: natural
-    type: distance
     majors: [all]
+    required_for: [economics]
+    references:
+      syllabus_url: "https://slbs.tsushin.keio.ac.jp/detail.php?id=21400"
 
   # Foreign Languages (外国語科目)
   eng101:
     name: "English I"
-    name_ja: "英語I"
+    name_ja: "英語Ⅰ"
     credits: 2
     field: foreign_language
     language: english
     type: distance
     exam_group: D
     majors: [all]
+    references:
+      syllabus_url: "https://slbs.tsushin.keio.ac.jp/detail.php?id=21408"
 
   eng102:
     name: "English II"
-    name_ja: "英語II"
+    name_ja: "英語Ⅱ"
     credits: 2
     field: foreign_language
     language: english
     type: distance
     exam_group: B
     majors: [all]
+    references:
+      syllabus_url: "https://slbs.tsushin.keio.ac.jp/detail.php?id=21409"
 
   eng103:
     name: "English III"
-    name_ja: "英語III"
+    name_ja: "英語Ⅲ"
     credits: 2
     field: foreign_language
     language: english
     type: distance
     exam_group: F
     majors: [all]
+    references:
+      syllabus_url: "https://slbs.tsushin.keio.ac.jp/detail.php?id=21410"
 
   eng107:
     name: "English VII"
-    name_ja: "英語VII"
+    name_ja: "英語Ⅶ"
     credits: 2
     field: foreign_language
     language: english
     type: distance
     exam_group: E
     majors: [all]
+    references:
+      syllabus_url: "https://slbs.tsushin.keio.ac.jp/detail.php?id=21411"
 
   ger101:
     name: "German I"
-    name_ja: "ドイツ語I"
+    name_ja: "ドイツ語第一部"
     credits: 2
     field: foreign_language
     language: german
     type: distance
     exam_group: B
     majors: [all]
+    references:
+      syllabus_url: "https://slbs.tsushin.keio.ac.jp/detail.php?id=21412"
 
   fra101:
     name: "French I"
-    name_ja: "フランス語I"
+    name_ja: "フランス語第一部"
     credits: 2
     field: foreign_language
     language: french
     type: distance
     exam_group: B
     majors: [all]
+    references:
+      syllabus_url: "https://slbs.tsushin.keio.ac.jp/detail.php?id=21416"
 
   # Economics major courses (経済学部専門教育科目)
   # The seven compulsory (必修) courses, 17 credits in total by distance learning.
   econ201:
     name: "Economic Theory (Microeconomics)"
-    name_ja: "経済原論（ミクロ経済学）"
+    name_ja: "経済原論（ミクロ経済学）（Ｅ）"
     credits: 2
     field: economics
     type: distance
     exam_group: A
     majors: [economics]
     required_for: [economics]
+    references:
+      syllabus_url: "https://slbs.tsushin.keio.ac.jp/detail.php?id=21503"
 
   econ202:
     name: "Economic Theory (Macroeconomics)"
-    name_ja: "経済原論（マクロ経済学）"
+    name_ja: "経済原論（マクロ経済学）（Ｅ）"
     credits: 2
     field: economics
     type: distance
     exam_group: B
     majors: [economics]
     required_for: [economics]
+    references:
+      syllabus_url: "https://slbs.tsushin.keio.ac.jp/detail.php?id=21504"
 
   econ203:
     name: "Economic Policy"
-    name_ja: "経済政策学"
+    name_ja: "経済政策学（Ｅ）"
     credits: 2
     field: economics
     type: distance
     exam_group: E
     majors: [economics]
     required_for: [economics]
+    references:
+      syllabus_url: "https://slbs.tsushin.keio.ac.jp/detail.php?id=21514"
 
   econ204:
     name: "Economic History"
@@ -282,33 +309,53 @@ courses:
     exam_group: C
     majors: [economics]
     required_for: [economics]
+    references:
+      syllabus_url: "https://slbs.tsushin.keio.ac.jp/detail.php?id=21510"
 
   econ205:
     name: "Public Finance"
-    name_ja: "財政論"
+    name_ja: "財政論（Ｅ）"
     credits: 2
     field: economics
     type: distance
     exam_group: B
     majors: [economics]
     required_for: [economics]
+    references:
+      syllabus_url: "https://slbs.tsushin.keio.ac.jp/detail.php?id=21515"
 
   econ206:
     name: "Business Administration"
-    name_ja: "経営学"
+    name_ja: "経営学（Ｅ）"
     credits: 3
     field: economics
     type: distance
     exam_group: F
     majors: [economics]
     required_for: [economics]
+    references:
+      syllabus_url: "https://slbs.tsushin.keio.ac.jp/detail.php?id=21524"
 
   econ207:
     name: "Monetary Economics"
-    name_ja: "金融論"
+    name_ja: "金融論（Ｅ）"
     credits: 2
     field: economics
     type: distance
     exam_group: F
     majors: [economics]
     required_for: [economics]
+    references:
+      syllabus_url: "https://slbs.tsushin.keio.ac.jp/detail.php?id=21516"
+
+  # Elective (選択)
+  law102:
+    name: "Civil Law"
+    name_ja: "民法"
+    credits: 4
+    field: economics
+    type: distance
+    exam_group: D
+    majors: [economics]
+    references:
+      syllabus_url: "https://slbs.tsushin.keio.ac.jp/detail.php?id=21535"

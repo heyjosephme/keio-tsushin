@@ -113,6 +113,8 @@ en:
       title: "Study References"
       syllabus: "Syllabus"
       report_guide: "Report Guide"
+      online_syllabus: "Keio online syllabus"
+      online_syllabus_hint: "Opens slbs.tsushin.keio.ac.jp in a new tab"
 
   season_events:
     report:
@@ -160,6 +162,8 @@ en:
       expires: "This link will expire in %{time}."
 
   components:
+    course_materials:
+      open_pdf: "Open PDF at page %{page}"
     nav_bar:
       deadlines: "Deadlines"
       catalog: "Catalog"
@@ -391,6 +395,7 @@ en:
           other: "Past seasons (%{count})"
         move_to: "Move to…"
       show:
+        course_missing: "This course is no longer in the catalog, so it has no details and counts for no credits. You can remove it from your plan below."
         back: "← Back to Course Planner"
         status: "Status"
         update_status: "Update Status"

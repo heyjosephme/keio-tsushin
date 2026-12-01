@@ -108,6 +108,8 @@ ja:
       title: "学習資料"
       syllabus: "履修案内"
       report_guide: "レポート課題集"
+      online_syllabus: "講義要綱（慶應義塾大学通信教育部シラバス）"
+      online_syllabus_hint: "slbs.tsushin.keio.ac.jp を新しいタブで開きます"
 
   season_events:
     report:
@@ -155,6 +157,8 @@ ja:
       expires: "このリンクの有効期限は%{time}です。"
 
   components:
+    course_materials:
+      open_pdf: "PDFの%{page}ページを開く"
     nav_bar:
       deadlines: "締切"
       catalog: "科目一覧"
@@ -385,6 +389,7 @@ ja:
           other: "過去の試験期（%{count}）"
         move_to: "移動先…"
       show:
+        course_missing: "この科目は現在の科目一覧にありません。詳細は表示されず、単位にも数えられません。下のボタンから計画から削除できます。"
         back: "← 履修プランナーに戻る"
         status: "ステータス"
         update_status: "ステータスを更新"

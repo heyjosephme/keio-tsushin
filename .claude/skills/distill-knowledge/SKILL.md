@@ -40,6 +40,22 @@ pick pages yourself and do not read pages outside the range to "be thorough".
    to today's date, then add or update its line in `knowledge/INDEX.md`
    (`- [title](path) — pages, one-line summary`). Files they have not approved stay `draft`.
 
+## Course files (shown on the course pages)
+
+When the pages are about one course (its report question, its entry in 学習のしおり or
+履修案内), write `knowledge/courses/<course_key>.md` following `course-template.md`
+instead, one file per course, with the key from `config/courses.yml`. The app reads these
+files (`CourseGuide`) and shows each `## ` section as a card on `/catalog/<key>` and on
+the enrollment page, so their shape matters:
+
+- Each `## ` heading is a card title. End it with `[<document key> p.<page>]`
+  (`[reports_economics p.12]`, `[handbook p.30-31]`) so the card links to that page of the
+  PDF; a course file usually draws on more than one PDF, so name the document every time.
+- Text above the first `## ` heading is not shown.
+- Only `status: confirmed` files are shown. If the course already has a file, add or
+  replace sections in it (and set it back to `draft`) rather than creating a second one.
+- List course files in `knowledge/INDEX.md` like any other.
+
 ## Rules for the content
 
 - **Language:** write in Japanese, as in the source. Keep official terms exactly as

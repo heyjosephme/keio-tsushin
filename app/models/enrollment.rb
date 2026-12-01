@@ -89,5 +89,11 @@ class Enrollment < ApplicationRecord
   end
 
   # Delegate to course for convenience
-  delegate :name, :name_ja, :localized_name, :secondary_name, :credits, :field, to: :course, allow_nil: true
+  delegate :name, :name_ja, :secondary_name, :credits, :field, to: :course, allow_nil: true
+
+  # The course name in the current locale. An enrollment whose course is no longer
+  # in the catalog is shown by its key, so it can still be found and removed.
+  def localized_name
+    course&.localized_name || course_key
+  end
 end

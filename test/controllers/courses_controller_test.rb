@@ -15,6 +15,34 @@ class CoursesControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
+  test "the course page links to Keio's online syllabus in a new tab" do
+    get catalog_course_url("phil101")
+
+    assert_select "a[href='https://slbs.tsushin.keio.ac.jp/detail.php?id=21386'][target='_blank'][rel~='noopener']"
+  end
+
+  test "the course page shows the sections of the course's study notes" do
+    get catalog_course_url("phil101")
+
+    assert_select "section h2", "Report question"
+    assert_select "section a[href='#{documents_path(pdf: "reports_humanities", page: 12)}']"
+    assert_select ".guide-prose strong", "one"
+    assert_select ".guide-prose li", "State the problem"
+    assert_select ".guide-prose table td", "Read the textbook"
+    assert_select "section h2", "Notes"
+    assert_select ".guide-prose script", false
+  end
+
+  test "draft study notes are not shown, and a course without notes still renders" do
+    get catalog_course_url("logic101")
+    assert_response :success
+    assert_select ".guide-prose", false
+
+    get catalog_course_url("eng101")
+    assert_response :success
+    assert_select ".guide-prose", false
+  end
+
   test "the add-to-plan form on the course page adds the course" do
     get catalog_course_url("eng101")
 

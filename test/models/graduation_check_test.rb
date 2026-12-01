@@ -59,7 +59,7 @@ class GraduationCheckTest < ActiveSupport::TestCase
   test "each of the three fields needs two courses and six credits" do
     general = check(%w[phil101 logic101 lit101 stat101]).general
 
-    assert_equal 8, find(general, :humanities_credits).completed
+    assert_equal 12, find(general, :humanities_credits).completed
     assert_equal 3, find(general, :humanities_courses).completed
     assert find(general, :humanities_credits).met?
     # Statistics alone is 4 credits and one course in the natural sciences
@@ -67,7 +67,7 @@ class GraduationCheckTest < ActiveSupport::TestCase
     assert_not find(general, :natural_credits).met?
     assert_not find(general, :natural_courses).met?
     assert find(general, :statistics).met?
-    assert_equal 12, find(general, :three_fields).completed
+    assert_equal 16, find(general, :three_fields).completed
   end
 
   test "statistics is not met without the course" do

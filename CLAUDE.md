@@ -49,7 +49,7 @@ Controller names don't match the URLs. Check this table before editing a page:
 | URL | Controller → views | Purpose |
 |---|---|---|
 | `/courses`, `/courses/:id`, `/courses/new`, `/courses/dashboard` | `EnrollmentsController` → `Views::Enrollments::*` (`resources :enrollments, path: "courses"`) | The user's plan: kanban board by season, enrollment detail (`:id` is an Enrollment id), credit dashboard |
-| `/catalog`, `/catalog/:key` | `CoursesController` → `Views::Catalog::*` | Browse the YAML course catalog; `:key` is a course key like `phil101` |
+| `/catalog`, `/catalog/:key` | `CoursesController` → `Views::Catalog::*` | Browse the YAML course catalog; `:key` is a course key like `phil101`. The detail page is the course's page: details, exam slot, study materials, add-to-plan |
 | `/` | `PagesController#home` | Landing page (`Views::Pages::Home`) for visitors; for signed-in users, `Views::Pages::Overview`: each course's next step (`Enrollment#next_step`), next deadlines, credit progress |
 | `/deadlines` | `DeadlinesController` (index only) | Read-only monthly calendar (`Components::Calendar`) of season dates |
 | `/documents` | `PagesController#documents` | PDF upload/viewer page |
@@ -104,6 +104,15 @@ The document keys are `syllabus`, `handbook`, and one `reports_*` key per field 
 
 pdf.js is **not** in the importmap. `app/views/layouts/application.html.erb` loads it from jsdelivr and exposes it as `window.pdfjsLib`. Its version (`4.0.379`) also appears in `pdf_viewer_controller.js`, in the cMap/font URLs used for Japanese text, so update both together. Dexie is pinned to an esm.sh URL in `config/importmap.rb`.
 
+### Course study materials
+
+`Components::CourseMaterials` is shared by the catalog detail page and the enrollment page. It shows two things:
+
+- Links from `references` in `courses.yml`: `syllabus_url` (the course's page on Keio's public syllabus site, `slbs.tsushin.keio.ac.jp/detail.php?id=…`; ids change every academic year) and `syllabus_page` / `report_page` (pages in the user's own PDFs).
+- The course's `CourseGuide`: `knowledge/courses/<course_key>.md`, one card per `## ` section (report question, learning-guide passage, …). The model's class comment documents the format. Only `status: confirmed` files are shown, files are read on every request, and the markdown is rendered with kramdown through a tag safe list.
+
+The directory is `config.x.knowledge_dir`: `knowledge/` by default, `ENV["KNOWLEDGE_DIR"]` if set (production: `/rails/storage/knowledge`, which has to be filled by hand because the files are git-ignored), and `test/fixtures/files/knowledge` in tests (made-up content only).
+
 ## Phlex Views
 
 - Pages live at `app/views/<resource>/<action>.rb` as `Views::<Resource>::<Action> < Views::Base`. Reusable pieces are `Components::<Name>` in `app/components/`. `config/initializers/phlex.rb` maps both directories to those namespaces. It also contains an eager-load workaround for phlex-rails#323 that production needs, so don't remove it.
@@ -117,7 +126,7 @@ pdf.js is **not** in the importmap. `app/views/layouts/application.html.erb` loa
 
 ## Knowledge base (distilled PDFs)
 
-`knowledge/` holds markdown distilled from Keio's PDFs, one topic per file with page references, for a planned question-answering feature. Files are created only through the user-invoked `/distill-knowledge` skill (`.claude/skills/distill-knowledge/`): the user picks the pages and confirms each file (`status: confirmed` in the front matter). Never commit `knowledge/` content or the PDFs in `db/seed_documents/`; the repository is public and both are git-ignored.
+`knowledge/` holds markdown distilled from Keio's PDFs, one topic per file with page references, for a planned question-answering feature. `knowledge/courses/<course_key>.md` files are the exception that the app already reads (see Course study materials). Files are created only through the user-invoked `/distill-knowledge` skill (`.claude/skills/distill-knowledge/`): the user picks the pages and confirms each file (`status: confirmed` in the front matter). Never commit `knowledge/` content or the PDFs in `db/seed_documents/`; the repository is public and both are git-ignored.
 
 ## Internationalization (English and Japanese)
 

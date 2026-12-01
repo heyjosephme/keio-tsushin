@@ -22,6 +22,14 @@ class CourseTest < ActiveSupport::TestCase
     assert_not Course.new(key: "test", data: {}).required_for?("economics")
   end
 
+  test "syllabus_url is the catalog's https link, and nothing else" do
+    url = "https://slbs.tsushin.keio.ac.jp/detail.php?id=1"
+
+    assert_equal url, Course.new(key: "test", data: { "references" => { "syllabus_url" => url } }).syllabus_url
+    assert_nil Course.new(key: "test", data: { "references" => { "syllabus_url" => "javascript:alert(1)" } }).syllabus_url
+    assert_nil Course.new(key: "test", data: {}).syllabus_url
+  end
+
   test "statistics is a natural science course required for economics majors" do
     statistics = Course.find("stat101")
 

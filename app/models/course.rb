@@ -164,6 +164,12 @@ class Course
     references["syllabus_page"]
   end
 
+  # The course's page on Keio's public syllabus site, if the catalog has one
+  def syllabus_url
+    url = references["syllabus_url"].to_s
+    url if url.start_with?("https://")
+  end
+
   def report_page
     references["report_page"]
   end

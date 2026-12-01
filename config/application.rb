@@ -27,5 +27,9 @@ module KeioTsushin
     config.i18n.available_locales = %i[en ja]
     config.i18n.default_locale = :en
     # config.eager_load_paths << Rails.root.join("extras")
+
+    # Where the distilled, git-ignored study notes live (see CourseGuide). Production
+    # points this at the storage volume, since the notes are not in the image.
+    config.x.knowledge_dir = ENV["KNOWLEDGE_DIR"].presence || Rails.root.join("knowledge")
   end
 end

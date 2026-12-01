@@ -24,7 +24,8 @@ class CoursesController < ApplicationController
     render Views::Catalog::Show.new(
       course: @course,
       seasons: @seasons,
-      existing_enrollment: @existing_enrollment
+      existing_enrollment: @existing_enrollment,
+      guide: CourseGuide.find(@course.key)
     )
   end
 

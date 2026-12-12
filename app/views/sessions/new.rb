@@ -87,7 +87,7 @@ module Views
           div(class: "text-sm text-warning-700 space-y-2") do
             div do
               span(class: "font-medium") { t(".demo_label") }
-              span { "student@example.com / password123" }
+              span { "#{User::DEMO_EMAIL} / #{User::DEMO_PASSWORD}" }
             end
 
             div do

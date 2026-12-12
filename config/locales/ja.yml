@@ -146,7 +146,6 @@ ja:
       rate_limited: "しばらくしてからもう一度お試しください。"
     update:
       success: "パスワードを再設定しました。"
-      mismatch: "パスワードが一致しません。"
     invalid_token: "パスワード再設定リンクが無効か、有効期限が切れています。"
 
   passwords_mailer:

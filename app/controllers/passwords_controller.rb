@@ -8,9 +8,8 @@ class PasswordsController < ApplicationController
   end
 
   def create
-    if user = User.find_by(email_address: params[:email_address])
-      PasswordsMailer.reset(user).deliver_later
-    end
+    user = User.find_by(email_address: params[:email_address])
+    PasswordsMailer.reset(user).deliver_later if user && !user.demo?
 
     redirect_to new_session_path, notice: t(".sent")
   end
@@ -24,7 +23,7 @@ class PasswordsController < ApplicationController
       @user.sessions.destroy_all
       redirect_to new_session_path, notice: t(".success")
     else
-      redirect_to edit_password_path(params[:token]), alert: t(".mismatch")
+      redirect_to edit_password_path(params[:token]), alert: @user.errors.full_messages.to_sentence
     end
   end
 

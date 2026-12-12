@@ -25,8 +25,11 @@ module Authentication
       Current.session ||= find_session_by_cookie || start_auto_login_session
     end
 
+    # Sessions idle for longer than Session::LIFETIME no longer sign anyone in.
     def find_session_by_cookie
-      Session.find_by(id: cookies.signed[:session_id]) if cookies.signed[:session_id]
+      return unless cookies.signed[:session_id]
+
+      Session.active.find_by(id: cookies.signed[:session_id])&.tap(&:refresh)
     end
 
     # Development only: bin/dev sets AUTO_LOGIN_EMAIL so local requests skip the sign-in form.

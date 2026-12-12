@@ -23,11 +23,11 @@
 
     <%# PDF.js for local PDF viewing (loaded before importmap, using jsdelivr for CORS) %>
     <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@4.0.379/build/pdf.min.mjs" type="module"></script>
-    <script type="module">
+    <%= javascript_tag nonce: true, type: "module" do %>
       import * as pdfjsLib from "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.0.379/build/pdf.min.mjs";
       pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.0.379/build/pdf.worker.min.mjs";
       window.pdfjsLib = pdfjsLib;
-    </script>
+    <% end %>
 
     <%= javascript_importmap_tags %>
   </head>

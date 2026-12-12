@@ -21,6 +21,9 @@ bin/rubocop                # lint; add -a to autocorrect
 bin/brakeman               # security scan
 bin/ci                     # full local pipeline, defined in config/ci.rb
 bin/rails db:seed:replant  # reset DB and reseed (wipes all user data, see Seeds)
+bin/rails db:seed          # reset only the demo account to its sample plan (see Seeds)
+bin/rails user:create EMAIL=you@example.com   # accounts are made here (no sign-up page); also user:password, user:rename, user:list
+bin/rails db:pull          # production DB -> development; db:push CONFIRM=yes goes the other way (lib/tasks/db_sync.rake)
 bin/rails db:backup        # snapshot the SQLite DB into storage/backups/ (BACKUP_DIR=, KEEP=); db:backups lists them
 bin/kamal deploy           # deploy; aliases: bin/kamal console | shell | logs | dbc
 ```
@@ -91,6 +94,12 @@ Deadlines are static and the same for every student: there is no `Deadline` mode
 
 The app uses Rails 8's generated authentication (`app/controllers/concerns/authentication.rb`, `Current.session` / `Current.user`). Every controller requires login unless it calls `allow_unauthenticated_access`, and `PagesController` is fully public. Always reach user data through `Current.user.enrollments` or `.documents`. That scoping is the only authorization layer.
 
+There is no sign-up page and no change-password form: accounts and passwords are managed with the `user:*` rake tasks (`lib/tasks/users.rake`; in production through `bin/kamal app exec -i --reuse "bin/rails user:create EMAIL=…"`). The email reset flow (`PasswordsController`) exists, but production has no SMTP settings, so it sends nothing there. `User` validates the email format, a password of at least 8 characters, and the profile fields against the options the profile form offers.
+
+Sessions end after `Session::LIFETIME` (30 days) without a request: `find_session_by_cookie` only accepts `Session.active` and refreshes `updated_at` at most once a day.
+
+**Demo account.** `User::DEMO_EMAIL` / `User::DEMO_PASSWORD` is a public login printed on the sign-in page (`User#demo?`). Visitors share it, so treat everything on it as disposable and untrusted: `DemoAccount.reset!` puts it back to a sample plan (nightly in production through `DemoResetJob`, scheduled in `config/recurring.yml`, and on every `db:seed`). It can edit its study plan but not its name (`ProfilesController#profile_params`), and gets no reset mail. Give it no ability a stranger shouldn't have, and never keep real data on it in production.
+
 In development, `start_auto_login_session` signs local requests in as `ENV["AUTO_LOGIN_EMAIL"]`, which `bin/dev` sets to `student@example.com` by default. Signing out therefore doesn't stick; run `AUTO_LOGIN_EMAIL= bin/dev` when working on the sign-in flow. It never activates outside development (`test/integration/auto_login_test.rb`).
 
 ### Document storage (two modes)
@@ -98,9 +107,11 @@ In development, `start_auto_login_session` signs local requests in as `ENV["AUTO
 `Components::PdfViewer` and `pdf_viewer_controller.js` pick a backend from `ENV["DOCUMENT_STORAGE"]`:
 
 - `browser` (the default, and production since `config/deploy.yml` doesn't set it): PDFs are stored in IndexedDB (`KeioTsushinPDFs`, via Dexie) and never reach the server.
-- `server`: PDFs are Active Storage attachments on `User#documents`. Each blob has `metadata["key"]`, and `DocumentsController` finds it with a `LIKE` query on the metadata JSON.
+- `server`: PDFs are Active Storage attachments on `User#documents`. Each blob has `metadata["key"]`, and `DocumentsController` finds it with a `LIKE` query on the metadata JSON. In any other mode every `DocumentsController` action returns 404, so production accepts no uploads.
 
 The document keys are `syllabus`, `handbook`, and one `reports_*` key per field (foreign language is `reports_foreign_lang`, not `reports_foreign_language`). They are defined in `Views::Pages::Documents` and repeated in `db/seeds.rb` and `Course::REPORT_PDF_KEYS`, so keep all three in sync; `test/models/course_test.rb` checks the `Course` copy. Renaming a key orphans PDFs users have already uploaded under it. Course pages link to `/documents?pdf=<key>&page=<n>`, which opens the viewer at that page.
+
+A Content Security Policy (`config/initializers/content_security_policy.rb`) is enforced in every environment. Scripts load only from the app, `cdn.jsdelivr.net` (pdf.js), and `esm.sh` (Dexie), and inline scripts need a nonce (`javascript_tag nonce: true`). Inline event handler attributes (`onchange: "…"`) are blocked: use a Stimulus action instead (e.g. `auto_submit_controller.js`). A new CDN or third-party script has to be added to the policy, and a blocked resource shows up only as a browser console error.
 
 pdf.js is **not** in the importmap. `app/views/layouts/application.html.erb` loads it from jsdelivr and exposes it as `window.pdfjsLib`. Its version (`4.0.379`) also appears in `pdf_viewer_controller.js`, in the cMap/font URLs used for Japanese text, so update both together. Dexie is pinned to an esm.sh URL in `config/importmap.rb`.
 
@@ -147,7 +158,7 @@ The directory is `config.x.knowledge_dir`: `knowledge/` by default, `ENV["KNOWLE
 
 ## Seeds
 
-`db/seeds.rb` **deletes all users, sessions, and enrollments**, then creates a demo account: `student@example.com` / `password123` (also printed on the sign-in page). Never run it against data you care about. With `DOCUMENT_STORAGE=server`, it also attaches any `db/seed_documents/<key>.pdf` files.
+`db/seeds.rb` calls `DemoAccount.reset!`: it creates the demo account (`student@example.com` / `password123`) or **replaces that account's enrollments, profile, sessions, and documents** with the sample plan, and touches no other user. It is safe in production, where the first boot runs it through `db:prepare`. `bin/dev` signs in as the demo account by default, so a plan built there is lost on the next `db:seed`: move it to a real account first with `bin/rails user:rename EMAIL=student@example.com TO=you@example.com`. `db:seed:replant` still truncates every table first. With `DOCUMENT_STORAGE=server`, seeding also attaches any `db/seed_documents/<key>.pdf` files.
 
 ## Style
 
@@ -155,4 +166,4 @@ The project uses RuboCop Omakase with no local overrides in `.rubocop.yml`. The 
 
 ## Deployment
 
-Kamal (`config/deploy.yml`) deploys the image `j0s3phj/keio_tsushin` to one server, `bumplink` (SSH user `thisisjosephju`), with SSL at `keiotsushin.heyjoseph.me`. Thruster sits in front of Puma, and Solid Queue runs inside Puma (`SOLID_QUEUE_IN_PUMA=true`). The four SQLite databases (primary, cache, queue, cable) and the Active Storage files all live in `storage/`, which is mounted as the `keio_tsushin_storage` volume. `bin/docker-entrypoint` runs `db:prepare` at boot, so pending migrations apply automatically on deploy.
+Kamal (`config/deploy.yml`) deploys the image `j0s3phj/keio_tsushin` to one server, `bumplink` (SSH user `thisisjosephju`), with SSL at `keiotsushin.heyjoseph.me`. Thruster sits in front of Puma, and Solid Queue runs inside Puma (`SOLID_QUEUE_IN_PUMA=true`). The four SQLite databases (primary, cache, queue, cable) and the Active Storage files all live in `storage/`, which is mounted as the `keio_tsushin_storage` volume. `bin/docker-entrypoint` runs `db:prepare` at boot, so pending migrations apply automatically on deploy. `config.hosts` in `production.rb` allows only the deploy host, so change it together with `proxy.host`.

@@ -46,8 +46,9 @@ Visit https://keio-tsushin.localhost:3000 (plain `http://` if mkcert isn't insta
 
 ```bash
 bin/rails db:migrate              # Run migrations
-bin/rails db:seed                 # Replace all users and their data with a demo account (student@example.com / password123)
-bin/rails db:seed:replant         # Reset and reseed database
+bin/rails db:seed                 # Create the demo account (student@example.com / password123) or reset it to its sample plan
+bin/rails db:seed:replant         # Wipe every table, then seed
+bin/rails user:create EMAIL=you@example.com   # Create your own account (there is no sign-up page)
 ```
 
 ## Development

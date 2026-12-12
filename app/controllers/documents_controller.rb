@@ -1,4 +1,8 @@
 class DocumentsController < ApplicationController
+  # In browser mode (the default, and production) PDFs stay in the visitor's IndexedDB,
+  # so nothing should be able to upload files to the server.
+  before_action :require_server_storage
+
   # GET /documents/:key
   def show
     blob = find_document(params[:key])
@@ -46,6 +50,10 @@ class DocumentsController < ApplicationController
   end
 
   private
+
+  def require_server_storage
+    head :not_found unless ENV.fetch("DOCUMENT_STORAGE", "browser") == "server"
+  end
 
   def find_document(key)
     Current.user.documents.blobs.find_by("active_storage_blobs.metadata LIKE ?", "%\"key\":\"#{key}\"%")

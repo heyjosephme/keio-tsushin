@@ -137,7 +137,7 @@ module Views
               id: nil,
               aria: { label: t(".choose_season") },
               class: "w-full #{SELECT_CLASS}",
-              onchange: "this.form.submit()"
+              data: { controller: "auto-submit", action: "auto-submit#submit" }
             )
           end
         end
@@ -288,7 +288,7 @@ module Views
             id: nil,
             aria: { label: t(".move_to") },
             class: "max-w-full #{SELECT_CLASS}",
-            onchange: "this.form.submit()"
+            data: { controller: "auto-submit", action: "auto-submit#submit" }
           )
         end
       end

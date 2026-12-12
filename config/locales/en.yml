@@ -151,7 +151,6 @@ en:
       rate_limited: "Try again later."
     update:
       success: "Password has been reset."
-      mismatch: "Passwords did not match."
     invalid_token: "Password reset link is invalid or has expired."
 
   passwords_mailer:

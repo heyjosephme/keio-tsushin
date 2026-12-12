@@ -17,7 +17,11 @@ class ProfilesController < ApplicationController
 
   private
 
+  # The demo account is shared by every visitor: its study plan can be edited (and is
+  # reset nightly), but not its name, the one free-text field the next visitor would see.
   def profile_params
-    params.require(:user).permit(:name, :major, :enrolled_year, :enrolled_semester, :expected_graduation_year, :credits_goal_per_year, :thesis_completed)
+    permitted = %i[ major enrolled_year enrolled_semester expected_graduation_year credits_goal_per_year thesis_completed ]
+    permitted << :name unless Current.user.demo?
+    params.require(:user).permit(*permitted)
   end
 end

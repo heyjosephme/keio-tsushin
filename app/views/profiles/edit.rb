@@ -59,11 +59,15 @@ module Views
           h2(class: "text-lg font-semibold text-gray-900 mb-4") { t(".account") }
 
           div(class: "space-y-4") do
-            div do
-              form.label :name, t(".name"), class: "block text-sm font-medium text-gray-700"
-              form.text_field :name,
-                placeholder: t(".name_placeholder"),
-                class: "mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-primary-500"
+            # The shared demo account can't be renamed (see ProfilesController#profile_params)
+            unless @user.demo?
+              div do
+                form.label :name, t(".name"), class: "block text-sm font-medium text-gray-700"
+                form.text_field :name,
+                  placeholder: t(".name_placeholder"),
+                  maxlength: 100,
+                  class: "mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-primary-500"
+              end
             end
 
             div do
@@ -105,7 +109,7 @@ module Views
                 end
                 div do
                   form.select :enrolled_semester,
-                    %w[spring autumn].map { |semester| [ t("shared.semesters.#{semester}"), semester ] },
+                    User::SEMESTERS.map { |semester| [ t("shared.semesters.#{semester}"), semester ] },
                     { include_blank: t(".semester") },
                     class: "block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-primary-500"
                 end
